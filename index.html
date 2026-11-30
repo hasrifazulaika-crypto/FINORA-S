@@ -34,6 +34,20 @@
             background-color: #F1F5F9;
             color: #0F172A;
         }
+        @media print {
+            aside, nav, #btnRunAll, #btnPrintReport, #btnCalcFinancial, #btnRunCashflow, #btnAskGemini {
+                display: none !important;
+            }
+            main {
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+            .tab-content {
+                display: block !important;
+                page-break-inside: avoid;
+                margin-bottom: 24px;
+            }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col lg:flex-row antialiased">
@@ -603,7 +617,7 @@
                 if (/total aset|jumlah aset/i.test(name)) totAsset = Math.max(totAsset, Math.abs(val));
                 if (/total liabilitas|total utang|jumlah liabilitas/i.test(name)) totLiab = Math.max(totLiab, Math.abs(val));
                 if (/total ekuitas|modal/i.test(name)) equity = Math.max(equity, Math.abs(val));
-                if (/pad|pendapatan asli daerah/i.test(name)) pad = Math.max(pad, Math.abs(val));
+                if (/\bpad\b|pendapatan asli daerah/i.test(name)) pad = Math.max(pad, Math.abs(val));
                 if (/belanja/i.test(name)) belanja = Math.max(belanja, Math.abs(val));
             });
 
