@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FINORA - Financial & Audit APP</title>
 
-  <!-- Pustaka Browser: SheetJS (Excel/CSV), Plotly (Grafik), jsPDF (PDF) -->
+  <!-- Pustaka Browser Pengganti openpyxl, plotly, dan reportlab -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 
   <style>
     :root {
@@ -32,23 +33,22 @@
     }
 
     .sidebar {
-      width: 280px;
+      width: 300px;
       background-color: var(--finora-sidebar);
       padding: 20px;
       border-right: 1px solid var(--finora-rose);
       flex-shrink: 0;
     }
 
-    .sidebar h2 {
+    .sidebar h2, .sidebar h3 {
       color: var(--finora-burgundy);
       margin-top: 0;
-      font-size: 20px;
     }
 
     .main {
       flex: 1;
       padding: 24px;
-      max-width: 1280px;
+      max-width: 1360px;
       margin: 0 auto;
     }
 
@@ -60,51 +60,80 @@
       margin-bottom: 20px;
     }
 
-    .finora-header h1 {
-      color: white;
-      margin: 0;
-      font-size: 28px;
+    .finora-header h1 { color: white; margin: 0; font-size: 28px; }
+    .finora-header p  { color: #FFF0F4; margin: 6px 0 0 0; }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
     }
 
-    .finora-header p {
-      color: #FFF0F4;
-      margin: 6px 0 0 0;
+    .tab-btn {
+      background: white;
+      color: var(--finora-burgundy);
+      border: 1px solid var(--finora-rose);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--finora-pink);
+      color: white;
+      border-color: var(--finora-pink);
     }
 
     .grid-4 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
       gap: 16px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .metric-card {
       background: white;
       padding: 16px;
       border-radius: 12px;
-      border-left: 4px solid var(--finora-pink);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border-left: 4px solid #FF5C8B;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     }
 
-    .metric-card p {
-      color: #555;
-      font-size: 13px;
-      margin: 0;
-      font-weight: 600;
+    .metric-card p { color: #555; font-size: 13px; margin: 0; font-weight: 600; }
+    .metric-card h3 { color: #7A1F3D; margin: 6px 0 0 0; font-size: 22px; font-weight: 700; }
+
+    .ratio-card {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFF8FA 100%);
+      padding: 18px 20px;
+      border-radius: 14px;
+      border: 1px solid #F8C8D4;
+      border-left: 5px solid #FF5C8B;
+      box-shadow: 0 4px 12px rgba(122, 31, 61, 0.06);
     }
 
-    .metric-card h3 {
-      color: var(--finora-burgundy);
-      margin: 6px 0 0 0;
-      font-size: 22px;
-    }
+    .ratio-title { font-size: 13px; font-weight: 700; color: #7A1F3D; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+    .ratio-val { font-size: 24px; font-weight: 800; color: #2D1B24; margin: 2px 0 6px 0; }
+    .ratio-sub { font-size: 12.5px; color: #665058; margin: 0; }
+
+    .badge-ok { display: inline-block; background: #E8F5E9; color: #2E7D32; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-left: 8px; }
+    .badge-warn { display: inline-block; background: #FFF3E0; color: #EF6C00; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-left: 8px; }
+    .badge-high { display: inline-block; background: #FFEBEE; color: #C62828; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-left: 8px; }
 
     .panel {
       background: white;
@@ -112,13 +141,10 @@
       border-radius: 14px;
       border: 1px solid var(--finora-rose);
       box-shadow: 0 2px 10px rgba(122, 31, 61, 0.04);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
-    .panel h3 {
-      color: var(--finora-burgundy);
-      margin-top: 0;
-    }
+    .panel h3 { color: var(--finora-burgundy); margin-top: 0; }
 
     label {
       display: block;
@@ -129,9 +155,9 @@
     }
 
     input[type="text"],
+    input[type="number"],
     input[type="password"],
-    select,
-    textarea {
+    select {
       width: 100%;
       padding: 9px 12px;
       border-radius: 8px;
@@ -140,13 +166,7 @@
       background: #fff;
     }
 
-    input[type="file"] {
-      width: 100%;
-      padding: 8px 0;
-      font-size: 13px;
-    }
-
-    button {
+    .action-btn {
       background-color: var(--finora-pink);
       color: white;
       border: none;
@@ -155,15 +175,11 @@
       font-weight: 600;
       cursor: pointer;
       margin-top: 10px;
+      width: 100%;
     }
 
-    button:hover {
-      background-color: var(--finora-burgundy);
-    }
-
-    button.secondary {
-      background-color: #7A1F3D;
-    }
+    .action-btn:hover { background-color: var(--finora-burgundy); }
+    .action-btn.secondary { background-color: #7A1F3D; }
 
     .table-wrap {
       overflow-x: auto;
@@ -172,24 +188,16 @@
       border-radius: 10px;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid #f3e3e8; text-align: left; white-space: nowrap; }
+    th { background: #fff0f4; color: var(--finora-burgundy); position: sticky; top: 0; }
 
-    th, td {
-      padding: 8px 10px;
-      border-bottom: 1px solid #f3e3e8;
-      text-align: left;
-      white-space: nowrap;
-    }
-
-    th {
-      background: #fff0f4;
-      color: var(--finora-burgundy);
-      position: sticky;
-      top: 0;
+    .finding-item {
+      border-left: 4px solid var(--finora-pink);
+      background: #FFF9FB;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 10px;
     }
 
     .ai-output {
@@ -200,16 +208,34 @@
       border-radius: 8px;
       font-size: 14px;
       line-height: 1.6;
-      min-height: 80px;
+      min-height: 90px;
     }
 
-    .small-note {
-      font-size: 12px;
-      color: #665058;
-      line-height: 1.45;
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
     }
 
-    @media (max-width: 820px) {
+    .preset-btn {
+      background: #FFF0F4;
+      color: var(--finora-burgundy);
+      border: 1px solid var(--finora-rose);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .preset-btn:hover { background: var(--finora-pink); color: white; }
+
+    .hidden { display: none; }
+    .small-note { font-size: 12px; color: #665058; line-height: 1.45; }
+
+    @media (max-width: 860px) {
       body { flex-direction: column; }
       .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--finora-rose); }
     }
@@ -219,99 +245,190 @@
   <aside class="sidebar">
     <h2>FINORA Controls</h2>
 
-    <label for="entityType">Jenis Entitas</label>
+    <label for="fileInput">1. Upload File Excel / CSV</label>
+    <input type="file" id="fileInput" accept=".xlsx,.xlsm,.xls,.csv" />
+
+    <label for="sheetSelect">2. Pilih Sheet</label>
+    <select id="sheetSelect"></select>
+
+    <label for="headerRowInput">3. Baris Header (mulai 0)</label>
+    <input type="number" id="headerRowInput" value="0" min="0" />
+
+    <button class="action-btn" id="btnAutoHeader" type="button">Deteksi Baris Header Otomatis</button>
+
+    <label for="entityType">4. Jenis Entitas Keuangan</label>
     <select id="entityType">
       <option value="perusahaan">Perusahaan (Korporasi)</option>
       <option value="pemerintah">Pemerintah (LRA / Neraca / LO)</option>
     </select>
 
-    <label for="fileInput">Upload File Excel / CSV</label>
-    <input type="file" id="fileInput" accept=".xlsx,.xlsm,.xls,.csv" />
-
-    <label for="sheetSelect">Pilih Sheet</label>
-    <select id="sheetSelect"></select>
-
-    <label for="headerRowInput">Baris Header (mulai 0)</label>
-    <input type="text" id="headerRowInput" value="0" />
-
-    <button id="btnProcess">Proses Data</button>
-    <button id="btnExportPdf" class="secondary">Unduh Ringkasan PDF</button>
+    <button class="action-btn" id="btnRunAll" type="button">Jalankan Analisis & Audit</button>
+    <button class="action-btn secondary" id="btnExportPdf" type="button">Unduh Laporan PDF</button>
 
     <hr style="margin: 18px 0; border: 0; border-top: 1px solid #f0c7d3;" />
 
-    <label for="geminiKeyInput">Gemini API Key (Sesi Browser)</label>
+    <h3>Gemini AI Key</h3>
+    <label for="geminiKeyInput">API Key (Sesi Browser)</label>
     <input type="password" id="geminiKeyInput" placeholder="AIza..." />
     <p class="small-note">
-      Disimpan hanya di memori/sesi browser Anda. Jangan tulis API Key di dalam kode <code>index.html</code> publik GitHub.
+      Disimpan hanya di sesi browser Anda agar aman saat repositori GitHub bersifat Public.
     </p>
+
+    <hr style="margin: 18px 0; border: 0; border-top: 1px solid #f0c7d3;" />
+    <h3>Riwayat Lokal</h3>
+    <select id="historySelect"></select>
+    <button class="action-btn secondary" id="btnClearHistory" type="button">Hapus Riwayat</button>
   </aside>
 
   <main class="main">
     <div class="finora-header">
-      <h1>FINORA — Financial & Audit Dashboard</h1>
-      <p>Analisis data keuangan perusahaan & pemerintah langsung di browser melalui GitHub Pages.</p>
+      <h1>FINORA — Financial & Audit APP</h1>
+      <p>Platform Audit Substantif & Analisis Laporan Keuangan Perusahaan dan Pemerintah</p>
     </div>
 
-    <div class="grid-4" id="metricsContainer">
-      <div class="metric-card"><p>Total Baris Data</p><h3 id="mRows">0</h3></div>
-      <div class="metric-card"><p>Total Nominal / Realisasi</p><h3 id="mTotal">Rp 0</h3></div>
-      <div class="metric-card"><p>Temuan Nilai Negatif</p><h3 id="mNeg">0</h3></div>
-      <div class="metric-card"><p>Temuan Duplikat</p><h3 id="mDup">0</h3></div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-finance">📊 Analisis Laporan Keuangan</button>
+      <button class="tab-btn" data-tab="tab-audit">🔍 Audit Substantif (7 Modul)</button>
+      <button class="tab-btn" data-tab="tab-ai">🤖 Asisten Gemini AI</button>
+      <button class="tab-btn" data-tab="tab-data">📋 Pratinjau Data Mentah</button>
     </div>
 
-    <div class="grid-2">
+    <!-- TAB 1: ANALISIS KEUANGAN -->
+    <section id="tab-finance">
       <div class="panel">
-        <h3>Grafik Komposisi & Nilai Utama</h3>
-        <div id="chartDiv" style="height: 320px;"></div>
+        <h3>Pemetaan Kolom Laporan Keuangan</h3>
+        <div class="grid-4">
+          <div>
+            <label for="finNameCol">Kolom Uraian / Akun</label>
+            <select id="finNameCol"></select>
+          </div>
+          <div>
+            <label for="finRealCol">Kolom Realisasi / Tahun Berjalan</label>
+            <select id="finRealCol"></select>
+          </div>
+          <div>
+            <label for="finAngCol">Kolom Anggaran / Pagu</label>
+            <select id="finAngCol"></select>
+          </div>
+          <div>
+            <label for="finPrevCol">Kolom Tahun Sebelumnya</label>
+            <select id="finPrevCol"></select>
+          </div>
+        </div>
+        <button class="action-btn" id="btnRecalcFinance" type="button" style="max-width: 260px;">Hitung Ulang Rasio</button>
+      </div>
+
+      <div class="grid-4" id="finMetricsGrid"></div>
+      <div class="grid-3" id="finRatiosGrid"></div>
+
+      <div class="panel">
+        <h3>Visualisasi Perbandingan Akun Utama</h3>
+        <div id="finChart" style="height: 360px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: AUDIT SUBSTANTIF -->
+    <section id="tab-audit" class="hidden">
+      <div class="panel">
+        <h3>Pemetaan Kolom Transaksi Audit</h3>
+        <div class="grid-4">
+          <div>
+            <label for="audDateCol">Kolom Tanggal</label>
+            <select id="audDateCol"></select>
+          </div>
+          <div>
+            <label for="audAmountCol">Kolom Nominal / Realisasi</label>
+            <select id="audAmountCol"></select>
+          </div>
+          <div>
+            <label for="audBudgetCol">Kolom Anggaran / Pagu</label>
+            <select id="audBudgetCol"></select>
+          </div>
+          <div>
+            <label for="audDescCol">Kolom Deskripsi / Uraian</label>
+            <select id="audDescCol"></select>
+          </div>
+        </div>
+        <button class="action-btn" id="btnRecalcAudit" type="button" style="max-width: 260px;">Jalankan Ulang 7 Modul Audit</button>
+      </div>
+
+      <div class="grid-4" id="auditMetricsGrid"></div>
+
+      <div class="panel">
+        <h3>Daftar Temuan Audit (7 Modul)</h3>
+        <div id="auditFindingsList"></div>
       </div>
 
       <div class="panel">
-        <h3>Asisten Analisis Gemini AI</h3>
-        <label for="aiPromptInput">Pertanyaan / Instruksi Analisis</label>
-        <input type="text" id="aiPromptInput" value="Ringkas kondisi utama data keuangan dan potensi anomali atau temuan audit." />
-        <button id="btnAskAi">Analisis dengan Gemini</button>
-        <div style="margin-top: 12px;" class="ai-output" id="aiOutput">Unggah file dan klik "Proses Data", lalu klik "Analisis dengan Gemini".</div>
+        <h3>Sampel Baris Terdeteksi Anomali</h3>
+        <div class="table-wrap" id="auditFlaggedTable"></div>
       </div>
-    </div>
+    </section>
 
-    <div class="panel">
-      <h3>Pratinjau Data & Temuan Awal</h3>
-      <p class="small-note" id="auditSummaryText">Belum ada data yang diproses.</p>
-      <div class="table-wrap" id="tableContainer"></div>
-    </div>
+    <!-- TAB 3: GEMINI AI -->
+    <section id="tab-ai" class="hidden">
+      <div class="panel">
+        <h3>Analisis Otomatis & Tanya Jawab Terarah (Gemini AI)</h3>
+        <p class="small-note">Pilih pertanyaan terarah berdasarkan hasil ekstraksi keuangan dan temuan audit Anda, atau tulis pertanyaan spesifik.</p>
+        <div class="preset-grid" id="presetQuestionsBox"></div>
+
+        <label for="customAiPrompt">Pertanyaan Spesifik Anda</label>
+        <input type="text" id="customAiPrompt" placeholder="Contoh: Jelaskan pos belanja dengan serapan terendah dan rekomendasi auditnya..." />
+        <button class="action-btn" id="btnSendAi" type="button" style="max-width: 240px;">Kirim ke Gemini AI</button>
+
+        <div style="margin-top: 16px;" class="ai-output" id="aiResponseBox">Unggah file dan jalankan analisis terlebih dahulu, lalu pilih pertanyaan di atas.</div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DATA MENTAH -->
+    <section id="tab-data" class="hidden">
+      <div class="panel">
+        <h3>Pratinjau Data (100 Baris Pertama)</h3>
+        <div class="table-wrap" id="rawTableWrap"></div>
+      </div>
+    </section>
   </main>
 
   <script>
+    // ============================================================
+    // STATE GLOBAL
+    // ============================================================
     let workbookCache = null;
-    let currentRows = [];
+    let rawMatrixCache = [];
     let currentHeaders = [];
-    let lastSummary = {};
+    let currentRows = [];
+    let lastFinResult = {};
+    let lastAuditFindings = [];
+    let lastFlaggedRows = [];
 
+    // ============================================================
+    // UTILITAS FORMAT & PARSING RUPIAH
+    // ============================================================
     function formatRupiah(val) {
       if (val === null || val === undefined || Number.isNaN(Number(val))) return "-";
       const num = Number(val);
       const neg = num < 0;
-      const abs = Math.abs(num);
-      let str = "";
-      if (abs >= 1e12) str = `Rp ${(abs / 1e12).toFixed(2)} T`;
-      else if (abs >= 1e9) str = `Rp ${(abs / 1e9).toFixed(2)} M`;
-      else if (abs >= 1e6) str = `Rp ${(abs / 1e6).toFixed(2)} Jt`;
-      else str = `Rp ${Math.round(abs).toLocaleString("id-ID")}`;
-      return neg ? `(${str})` : str;
+      const v = Math.abs(num);
+      let s = "";
+      if (v >= 1_000_000_000_000) s = `Rp ${(v / 1_000_000_000_000).toFixed(2)} T`;
+      else if (v >= 1_000_000_000) s = `Rp ${(v / 1_000_000_000).toFixed(2)} M`;
+      else if (v >= 1_000_000) s = `Rp ${(v / 1_000_000).toFixed(2)} Jt`;
+      else s = `Rp ${Math.round(v).toLocaleString("id-ID")}`;
+      return neg ? `(${s})` : s;
     }
 
-    function cleanCurrency(val) {
-      if (val === null || val === undefined) return 0;
-      if (typeof val === "number") return Number.isFinite(val) ? val : 0;
-      let s = String(val).trim();
-      if (!s || ["nan", "none", "-", "–", "—"].includes(s.toLowerCase())) return 0;
+    function cleanCurrency(x) {
+      if (x === null || x === undefined) return 0.0;
+      if (typeof x === "number") return Number.isFinite(x) ? x : 0.0;
+      let s = String(x).trim();
+      if (!s || ["nan", "none", "-", "–", "—"].includes(s.toLowerCase())) return 0.0;
       let isNeg = false;
       if (s.startsWith("(") && s.endsWith(")")) {
         isNeg = true;
         s = s.slice(1, -1).trim();
       }
       s = s.replace(/[^\d,.-]/g, "");
-      if (!s) return 0;
+      if (!s) return 0.0;
       if (s.includes(",") && s.includes(".")) {
         if (s.lastIndexOf(".") > s.lastIndexOf(",")) s = s.replace(/,/g, "");
         else s = s.replace(/\./g, "").replace(",", ".");
@@ -323,11 +440,22 @@
         const parts = s.split(".");
         if (parts[parts.length - 1].length === 3 && !s.startsWith("0.")) s = s.replace(/\./g, "");
       }
-      const parsed = parseFloat(s);
-      if (Number.isNaN(parsed)) return 0;
-      return isNeg ? -parsed : parsed;
+      const val = parseFloat(s);
+      if (Number.isNaN(val)) return 0.0;
+      return isNeg ? -val : val;
     }
 
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // ============================================================
+    // PEMBACA EXCEL / CSV (SETARA read_excel_sheets & _clean_headers)
+    // ============================================================
     document.getElementById("fileInput").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -341,100 +469,462 @@
         opt.textContent = name;
         sheetSelect.appendChild(opt);
       });
+      loadSheetMatrix();
+      autoDetectHeaderRow();
     });
 
-    function runAuditAndExtract() {
-      if (!workbookCache) {
-        alert("Silakan pilih file Excel atau CSV terlebih dahulu.");
-        return;
-      }
+    document.getElementById("sheetSelect").addEventListener("change", () => {
+      loadSheetMatrix();
+      autoDetectHeaderRow();
+    });
+
+    function loadSheetMatrix() {
+      if (!workbookCache) return;
       const sheetName = document.getElementById("sheetSelect").value || workbookCache.SheetNames[0];
       const ws = workbookCache.Sheets[sheetName];
-      const rawMatrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" })
+      rawMatrixCache = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" })
         .filter((row) => row.some((cell) => String(cell).trim() !== ""));
+    }
 
-      const headerIdx = Math.max(0, parseInt(document.getElementById("headerRowInput").value || "0", 10) || 0);
-      if (rawMatrix.length <= headerIdx) {
-        alert("Baris header melebihi jumlah baris pada sheet ini.");
-        return;
+    function autoDetectHeaderRow() {
+      if (!rawMatrixCache.length) return;
+      const keywords = [
+        "uraian", "akun", "keterangan", "pos", "komponen", "deskripsi",
+        "realisasi", "anggaran", "pagu", "nilai", "jumlah", "saldo", "nominal", "kode", "tanggal"
+      ];
+      let bestIdx = 0;
+      let bestScore = -1;
+      const maxScan = Math.min(60, rawMatrixCache.length);
+      for (let i = 0; i < maxScan; i++) {
+        const vals = rawMatrixCache[i].map((v) => String(v ?? "").trim().toLowerCase()).filter(Boolean);
+        if (vals.length < 2) continue;
+        let score = 0;
+        vals.forEach((v) => {
+          if (keywords.some((k) => v.includes(k))) score += 3;
+          if (/\b(20\d{2}|19\d{2})\b/.test(v) || v.includes("tahun") || v.includes("periode")) score += 2;
+        });
+        if (score > bestScore && score > 0) {
+          bestScore = score;
+          bestIdx = i;
+        }
       }
+      document.getElementById("headerRowInput").value = bestIdx;
+    }
 
-      const seenHeaders = {};
-      currentHeaders = rawMatrix[headerIdx].map((h, idx) => {
-        let base = String(h || "").trim();
-        if (!base) base = `Kolom_${idx + 1}`;
-        seenHeaders[base] = (seenHeaders[base] || 0) + 1;
-        return seenHeaders[base] > 1 ? `${base}_${seenHeaders[base]}` : base;
+    document.getElementById("btnAutoHeader").addEventListener("click", () => {
+      loadSheetMatrix();
+      autoDetectHeaderRow();
+    });
+
+    function buildDataFrameFromMatrix() {
+      loadSheetMatrix();
+      if (!rawMatrixCache.length) return false;
+      const headerRow = Math.max(0, parseInt(document.getElementById("headerRowInput").value || "0", 10) || 0);
+      if (headerRow >= rawMatrixCache.length) return false;
+
+      const cleaned = [];
+      rawMatrixCache[headerRow].forEach((h, j) => {
+        let hStr = String(h ?? "").trim();
+        if (!hStr || ["nan", "none"].includes(hStr.toLowerCase())) hStr = `Unnamed_${j}`;
+        const orig = hStr;
+        let counter = 2;
+        while (cleaned.includes(hStr)) {
+          hStr = `${orig}_${counter}`;
+          counter += 1;
+        }
+        cleaned.push(hStr);
       });
 
-      currentRows = rawMatrix.slice(headerIdx + 1).map((r) => {
+      currentHeaders = cleaned;
+      currentRows = rawMatrixCache.slice(headerRow + 1).map((r) => {
         const obj = {};
-        currentHeaders.forEach((h, i) => {
-          obj[h] = r[i] !== undefined ? r[i] : "";
+        currentHeaders.forEach((h, idx) => {
+          obj[h] = r[idx] !== undefined ? r[idx] : "";
         });
         return obj;
       });
-
-      // Deteksi kolom nominal/realisasi dan uraian
-      const amountCol = currentHeaders.find((c) =>
-        /realisasi|nominal|jumlah|total|nilai|amount|saldo|anggaran|pagu/i.test(c)
-      ) || currentHeaders[1] || currentHeaders[0];
-
-      const descCol = currentHeaders.find((c) =>
-        /uraian|akun|keterangan|pos|komponen|deskripsi|nama/i.test(c)
-      ) || currentHeaders[0];
-
-      let totalAmount = 0;
-      let negCount = 0;
-      const seenRowSignatures = new Set();
-      let dupCount = 0;
-      const chartLabels = [];
-      const chartValues = [];
-
-      currentRows.forEach((row) => {
-        const val = cleanCurrency(row[amountCol]);
-        totalAmount += val;
-        if (val < 0) negCount += 1;
-
-        const sig = JSON.stringify(row);
-        if (seenRowSignatures.has(sig)) dupCount += 1;
-        else seenRowSignatures.add(sig);
-
-        const label = String(row[descCol] || "").trim();
-        if (label && Math.abs(val) > 0 && chartLabels.length < 12) {
-          chartLabels.push(label.slice(0, 32));
-          chartValues.push(val);
-        }
-      });
-
-      document.getElementById("mRows").textContent = currentRows.length.toLocaleString("id-ID");
-      document.getElementById("mTotal").textContent = formatRupiah(totalAmount);
-      document.getElementById("mNeg").textContent = negCount.toLocaleString("id-ID");
-      document.getElementById("mDup").textContent = dupCount.toLocaleString("id-ID");
-
-      const entityType = document.getElementById("entityType").value;
-      lastSummary = {
-        entityType,
-        sheetName,
-        totalRows: currentRows.length,
-        amountCol,
-        descCol,
-        totalAmount,
-        negCount,
-        dupCount,
-        sampleItems: chartLabels.map((lbl, i) => ({ uraian: lbl, nilai: chartValues[i] }))
-      };
-
-      document.getElementById("auditSummaryText").textContent =
-        `Entitas: ${entityType.toUpperCase()} | Sheet: ${sheetName} | Kolom Uraian: "${descCol}" | Kolom Nilai: "${amountCol}" | Negatif: ${negCount} | Duplikat: ${dupCount}`;
-
-      renderTable(currentHeaders, currentRows.slice(0, 50));
-      renderChart(chartLabels, chartValues, amountCol);
+      return true;
     }
 
-    function renderTable(headers, rows) {
-      if (!rows.length) {
-        document.getElementById("tableContainer").innerHTML = "<p style='padding:12px;'>Tidak ada baris data.</p>";
+    function populateColumnSelectors() {
+      const finSelects = ["finNameCol", "finRealCol", "finAngCol", "finPrevCol"];
+      const audSelects = ["audDateCol", "audAmountCol", "audBudgetCol", "audDescCol"];
+
+      [...finSelects, ...audSelects].forEach((id) => {
+        const el = document.getElementById(id);
+        el.innerHTML = `<option value="">-- Tidak Dipilih --</option>`;
+        currentHeaders.forEach((h) => {
+          const opt = document.createElement("option");
+          opt.value = h;
+          opt.textContent = h;
+          el.appendChild(opt);
+        });
+      });
+
+      // Deteksi otomatis kolom keuangan
+      let nameCol = currentHeaders.find((c) => /uraian|akun|keterangan|pos|komponen|deskripsi|nama/i.test(c)) || currentHeaders[0] || "";
+      const numericCols = currentHeaders.filter((c) => {
+        if (c === nameCol) return false;
+        const nonZero = currentRows.filter((r) => cleanCurrency(r[c]) !== 0).length;
+        return nonZero >= 1 || /realisasi|real|anggaran|ang|pagu|nilai|jumlah|saldo|nominal|20\d{2}/i.test(c);
+      });
+
+      let realCol = numericCols.find((c) => /realisasi|real|aktual|actual|saldo akhir|nilai|jumlah/i.test(c)) || numericCols[0] || "";
+      let angCol = numericCols.find((c) => c !== realCol && /anggaran|ang|pagu|target|budget/i.test(c)) || numericCols.find((c) => c !== realCol) || "";
+      let prevCol = numericCols.find((c) => c !== realCol && c !== angCol) || angCol;
+
+      document.getElementById("finNameCol").value = nameCol;
+      document.getElementById("finRealCol").value = realCol;
+      document.getElementById("finAngCol").value = angCol;
+      document.getElementById("finPrevCol").value = prevCol;
+
+      // Deteksi otomatis kolom audit
+      document.getElementById("audDateCol").value = currentHeaders.find((c) => /tanggal|tgl|date|waktu|periode/i.test(c)) || currentHeaders[0] || "";
+      document.getElementById("audAmountCol").value = currentHeaders.find((c) => /actual|realisasi|nominal|jumlah|total|nilai|amount|harga|debit|kredit/i.test(c)) || realCol || "";
+      document.getElementById("audBudgetCol").value = currentHeaders.find((c) => /anggaran|budget|pagu/i.test(c)) || "";
+      document.getElementById("audDescCol").value = currentHeaders.find((c) => /deskripsi|keterangan|uraian|category|kategori|nama|item|barang/i.test(c)) || nameCol || "";
+    }
+
+    // ============================================================
+    // SMART FINANCIAL ENGINE (PERUSAHAAN & PEMERINTAH)
+    // ============================================================
+    function normalizeAccountName(val) {
+      return String(val ?? "")
+        .toLowerCase()
+        .replace(/[^a-z\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function runFinancialAnalysis() {
+      const entityType = document.getElementById("entityType").value;
+      const nameCol = document.getElementById("finNameCol").value;
+      const realCol = document.getElementById("finRealCol").value;
+      const angCol = document.getElementById("finAngCol").value;
+      const prevCol = document.getElementById("finPrevCol").value;
+
+      const getVal = (exactKeys, containsKeys, colName = realCol) => {
+        if (!nameCol || !colName) return 0;
+        let candidates = [];
+        currentRows.forEach((r) => {
+          const nm = normalizeAccountName(r[nameCol]);
+          const v = cleanCurrency(r[colName]);
+          if (v === 0) return;
+          if (exactKeys.includes(nm)) candidates.push(v);
+        });
+        if (!candidates.length && containsKeys) {
+          for (const k of containsKeys) {
+            currentRows.forEach((r) => {
+              const nm = normalizeAccountName(r[nameCol]);
+              const v = cleanCurrency(r[colName]);
+              if (v !== 0 && nm.includes(k)) candidates.push(v);
+            });
+            if (candidates.length) break;
+          }
+        }
+        if (!candidates.length) return 0;
+        return candidates.reduce((best, cur) => (Math.abs(cur) > Math.abs(best) ? cur : best), candidates[0]);
+      };
+
+      const res = {
+        entityType,
+        pendapatan: getVal(["pendapatan", "total pendapatan", "penjualan", "pendapatan usaha"], ["pendapatan", "penjualan"], realCol),
+        laba: getVal(["laba bersih", "laba tahun berjalan", "laba rugi bersih", "surplus defisit lo"], ["laba bersih", "laba rugi", "surplus defisit"], realCol),
+        asetLancar: getVal(["aset lancar", "total aset lancar", "aktiva lancar"], ["aset lancar", "aktiva lancar"], realCol),
+        liabilitasLancar: getVal(["liabilitas jangka pendek", "kewajiban lancar", "utang lancar"], ["liabilitas jangka pendek", "kewajiban lancar"], realCol),
+        totalAset: getVal(["total aset", "jumlah aset", "total aktiva"], ["jumlah aset", "total aset", "total aktiva"], realCol),
+        totalLiabilitas: getVal(["total liabilitas", "jumlah liabilitas", "total kewajiban", "jumlah kewajiban"], ["jumlah liabilitas", "total liabilitas", "total kewajiban"], realCol),
+        ekuitas: getVal(["ekuitas", "total ekuitas", "jumlah ekuitas"], ["jumlah ekuitas", "total ekuitas", "ekuitas"], realCol),
+        realPendapatan: getVal(["pendapatan", "pendapatan daerah", "jumlah pendapatan", "total pendapatan"], ["pendapatan daerah", "pendapatan"], realCol),
+        angPendapatan: getVal(["pendapatan", "pendapatan daerah", "jumlah pendapatan", "total pendapatan"], ["pendapatan daerah", "pendapatan"], angCol),
+        prevPendapatan: getVal(["pendapatan", "pendapatan daerah", "jumlah pendapatan", "total pendapatan"], ["pendapatan daerah", "pendapatan"], prevCol),
+        realBelanja: getVal(["belanja", "belanja daerah", "jumlah belanja", "total belanja"], ["belanja daerah", "belanja"], realCol),
+        angBelanja: getVal(["belanja", "belanja daerah", "jumlah belanja", "total belanja"], ["belanja daerah", "belanja"], angCol),
+        pad: getVal(["pendapatan asli daerah", "pad"], ["pendapatan asli daerah", "pad"], realCol),
+      };
+
+      lastFinResult = res;
+      renderFinancialUI(res, nameCol, realCol, angCol);
+    }
+
+    function renderFinancialUI(res, nameCol, realCol, angCol) {
+      const mGrid = document.getElementById("finMetricsGrid");
+      const rGrid = document.getElementById("finRatiosGrid");
+
+      if (res.entityType === "pemerintah") {
+        const surplusDefisit = res.realPendapatan - res.realBelanja;
+        const serapanBelanja = res.angBelanja > 0 ? (res.realBelanja / res.angBelanja) * 100 : null;
+        const efektivitasPad = res.angPendapatan > 0 ? (res.realPendapatan / res.angPendapatan) * 100 : null;
+        const kemandirian = res.realPendapatan > 0 ? (res.pad / res.realPendapatan) * 100 : null;
+
+        mGrid.innerHTML = `
+          <div class="metric-card"><p>Realisasi Pendapatan</p><h3>${formatRupiah(res.realPendapatan)}</h3></div>
+          <div class="metric-card"><p>Realisasi Belanja</p><h3>${formatRupiah(res.realBelanja)}</h3></div>
+          <div class="metric-card"><p>Surplus / (Defisit) LRA</p><h3>${formatRupiah(surplusDefisit)}</h3></div>
+          <div class="metric-card"><p>Pendapatan Asli Daerah (PAD)</p><h3>${formatRupiah(res.pad)}</h3></div>
+        `;
+
+        rGrid.innerHTML = `
+          <div class="ratio-card">
+            <div class="ratio-title">Rasio Penyerapan Belanja <span class="${serapanBelanja >= 85 ? 'badge-ok' : 'badge-warn'}">${serapanBelanja !== null ? (serapanBelanja >= 85 ? 'Optimal' : 'Perlu Akselerasi') : 'N/A'}</span></div>
+            <div class="ratio-val">${serapanBelanja !== null ? serapanBelanja.toFixed(2) + '%' : '-'}</div>
+            <p class="ratio-sub">Realisasi Belanja dibagi Pagu Anggaran Belanja.</p>
+          </div>
+          <div class="ratio-card">
+            <div class="ratio-title">Efektivitas Realisasi Pendapatan <span class="${efektivitasPad >= 95 ? 'badge-ok' : 'badge-warn'}">${efektivitasPad !== null ? (efektivitasPad >= 95 ? 'Tercapai' : 'Di Bawah Target') : 'N/A'}</span></div>
+            <div class="ratio-val">${efektivitasPad !== null ? efektivitasPad.toFixed(2) + '%' : '-'}</div>
+            <p class="ratio-sub">Realisasi Pendapatan dibagi Target Anggaran Pendapatan.</p>
+          </div>
+          <div class="ratio-card">
+            <div class="ratio-title">Rasio Kemandirian Keuangan Daerah</div>
+            <div class="ratio-val">${kemandirian !== null ? kemandirian.toFixed(2) + '%' : '-'}</div>
+            <p class="ratio-sub">Kontribusi PAD terhadap Total Pendapatan Daerah.</p>
+          </div>
+        `;
+      } else {
+        const currentRatio = res.liabilitasLancar > 0 ? res.asetLancar / res.liabilitasLancar : null;
+        const npm = res.pendapatan > 0 ? (res.laba / res.pendapatan) * 100 : null;
+        const der = res.ekuitas > 0 ? res.totalLiabilitas / res.ekuitas : null;
+
+        mGrid.innerHTML = `
+          <div class="metric-card"><p>Pendapatan / Penjualan</p><h3>${formatRupiah(res.pendapatan)}</h3></div>
+          <div class="metric-card"><p>Laba Bersih</p><h3>${formatRupiah(res.laba)}</h3></div>
+          <div class="metric-card"><p>Total Aset</p><h3>${formatRupiah(res.totalAset)}</h3></div>
+          <div class="metric-card"><p>Total Ekuitas</p><h3>${formatRupiah(res.ekuitas)}</h3></div>
+        `;
+
+        rGrid.innerHTML = `
+          <div class="ratio-card">
+            <div class="ratio-title">Current Ratio (Likuiditas) <span class="${currentRatio >= 1.5 ? 'badge-ok' : 'badge-warn'}">${currentRatio !== null ? (currentRatio >= 1.5 ? 'Sehat' : 'Waspada') : 'N/A'}</span></div>
+            <div class="ratio-val">${currentRatio !== null ? currentRatio.toFixed(2) + 'x' : '-'}</div>
+            <p class="ratio-sub">Aset Lancar dibagi Liabilitas Jangka Pendek.</p>
+          </div>
+          <div class="ratio-card">
+            <div class="ratio-title">Net Profit Margin (Profitabilitas) <span class="${npm >= 10 ? 'badge-ok' : 'badge-warn'}">${npm !== null ? (npm >= 10 ? 'Baik' : 'Tipis') : 'N/A'}</span></div>
+            <div class="ratio-val">${npm !== null ? npm.toFixed(2) + '%' : '-'}</div>
+            <p class="ratio-sub">Laba Bersih dibagi Total Pendapatan.</p>
+          </div>
+          <div class="ratio-card">
+            <div class="ratio-title">Debt to Equity Ratio (Solvabilitas) <span class="${der !== null && der <= 1.5 ? 'badge-ok' : 'badge-warn'}">${der !== null ? (der <= 1.5 ? 'Terkendali' : 'Leverage Tinggi') : 'N/A'}</span></div>
+            <div class="ratio-val">${der !== null ? der.toFixed(2) + 'x' : '-'}</div>
+            <p class="ratio-sub">Total Liabilitas dibagi Total Ekuitas.</p>
+          </div>
+        `;
+      }
+
+      // Grafik top 12 baris bernilai non-nol
+      const items = currentRows
+        .map((r) => ({
+          label: String(r[nameCol] ?? "").trim(),
+          real: cleanCurrency(r[realCol]),
+          ang: angCol ? cleanCurrency(r[angCol]) : 0
+        }))
+        .filter((x) => x.label && (x.real !== 0 || x.ang !== 0))
+        .slice(0, 12);
+
+      const traces = [{
+        x: items.map((i) => i.label.slice(0, 28)),
+        y: items.map((i) => i.real),
+        name: realCol || "Realisasi",
+        type: "bar",
+        marker: { color: "#FF5C8B" }
+      }];
+      if (angCol) {
+        traces.push({
+          x: items.map((i) => i.label.slice(0, 28)),
+          y: items.map((i) => i.ang),
+          name: angCol,
+          type: "bar",
+          marker: { color: "#7A1F3D" }
+        });
+      }
+      Plotly.newPlot("finChart", traces, {
+        barmode: "group",
+        margin: { t: 24, r: 16, b: 90, l: 70 },
+        xaxis: { tickangle: -25 }
+      }, { responsive: true });
+    }
+
+    // ============================================================
+    // AUDIT ENGINE (7 MODUL LENGKAP)
+    // ============================================================
+    function runAudit7Modules() {
+      const dateCol = document.getElementById("audDateCol").value;
+      const amountCol = document.getElementById("audAmountCol").value;
+      const budgetCol = document.getElementById("audBudgetCol").value;
+      const descCol = document.getElementById("audDescCol").value;
+
+      const findings = [];
+      const flaggedMap = new Map();
+      const addFlagged = (idx, moduleName) => {
+        if (!flaggedMap.has(idx)) flaggedMap.set(idx, { ...currentRows[idx], _Temuan: moduleName });
+        else flaggedMap.get(idx)._Temuan += `, ${moduleName}`;
+      };
+
+      // 1. Kelengkapan Data
+      const vitalCols = [dateCol, amountCol, descCol].filter(Boolean);
+      let emptyCount = 0;
+      if (vitalCols.length) {
+        currentRows.forEach((r, idx) => {
+          if (vitalCols.some((c) => String(r[c] ?? "").trim() === "")) {
+            emptyCount++;
+            addFlagged(idx, "Kelengkapan Data");
+          }
+        });
+        if (emptyCount > 0) {
+          findings.push({ module: "Kelengkapan Data", risk: "Tinggi", title: `${emptyCount} baris memiliki data vital kosong`, detail: "Terdapat kolom kosong pada Tanggal/Nominal/Deskripsi.", rec: "Lengkapi data sebelum diproses." });
+        }
+      }
+
+      // 2. Data Duplikat
+      const dupCols = [dateCol, amountCol, descCol].filter(Boolean);
+      let dupCount = 0;
+      if (dupCols.length) {
+        const sigCounts = {};
+        const sigs = currentRows.map((r) => JSON.stringify(dupCols.map((c) => r[c])));
+        sigs.forEach((s) => { sigCounts[s] = (sigCounts[s] || 0) + 1; });
+        sigs.forEach((s, idx) => {
+          if (sigCounts[s] > 1) {
+            dupCount++;
+            addFlagged(idx, "Data Duplikat");
+          }
+        });
+        if (dupCount > 0) {
+          findings.push({ module: "Data Duplikat", risk: "Tinggi", title: `${dupCount} baris transaksi ganda (100% sama)`, detail: "Terdapat transaksi dengan nilai dan deskripsi identik.", rec: "Verifikasi agar tidak terjadi double-entry." });
+        }
+      }
+
+      // 3. Nilai Negatif
+      let negCount = 0;
+      const amounts = currentRows.map((r) => (amountCol ? cleanCurrency(r[amountCol]) : 0));
+      if (amountCol) {
+        amounts.forEach((v, idx) => {
+          if (v < 0) {
+            negCount++;
+            addFlagged(idx, "Nilai Negatif");
+          }
+        });
+        if (negCount > 0) {
+          findings.push({ module: "Observasi Nilai Negatif", risk: "Rendah", title: `${negCount} transaksi bernilai negatif`, detail: "Ditemukan angka minus pada kolom nominal.", rec: "Uji petik memo retur atau jurnal koreksi." });
+        }
+      }
+
+      // 4. Overbudget
+      let overCount = 0;
+      if (budgetCol && amountCol) {
+        currentRows.forEach((r, idx) => {
+          const b = cleanCurrency(r[budgetCol]);
+          const a = cleanCurrency(r[amountCol]);
+          if (a > b && b > 0) {
+            overCount++;
+            addFlagged(idx, "Overbudget");
+          }
+        });
+        if (overCount > 0) {
+          findings.push({ module: "Overbudget (Melebihi Pagu)", risk: "Tinggi", title: `${overCount} akun melebihi pagu anggaran`, detail: "Nilai realisasi lebih besar daripada pagu anggaran.", rec: "Minta dokumen revisi anggaran / penjelasan." });
+        }
+      }
+
+      // 5. Transaksi Weekend
+      let weekendCount = 0;
+      if (dateCol) {
+        currentRows.forEach((r, idx) => {
+          const d = parseFlexibleDate(r[dateCol]);
+          if (d && (d.getDay() === 0 || d.getDay() === 6)) {
+            weekendCount++;
+            addFlagged(idx, "Transaksi Weekend");
+          }
+        });
+        if (weekendCount > 0) {
+          findings.push({ module: "Transaksi Weekend", risk: "Tinggi", title: `${weekendCount} transaksi di hari Sabtu/Minggu`, detail: "Transaksi dicatat di luar hari kerja operasional.", rec: "Periksa otorisasi transaksi akhir pekan." });
+        }
+      }
+
+      // 6. Kata Kunci Mencurigakan
+      let kwCount = 0;
+      const kwRegex = /(adjustment|adj|void|koreksi|manual|write-off|hapus)/i;
+      if (descCol) {
+        currentRows.forEach((r, idx) => {
+          if (kwRegex.test(String(r[descCol] ?? ""))) {
+            kwCount++;
+            addFlagged(idx, "Kata Kunci Mencurigakan");
+          }
+        });
+        if (kwCount > 0) {
+          findings.push({ module: "Kata Kunci Mencurigakan", risk: "Sedang", title: `${kwCount} transaksi mengandung kata kunci adjustment/void`, detail: "Jurnal manual atau koreksi perlu verifikasi.", rec: "Minta penjelasan tertulis dari pembuat jurnal." });
+        }
+      }
+
+      // 7. Outlier IQR
+      let outlierCount = 0;
+      if (amountCol) {
+        const nonZeroSorted = amounts.filter((v) => v !== 0).sort((a, b) => a - b);
+        if (nonZeroSorted.length >= 4) {
+          const q1 = nonZeroSorted[Math.floor(nonZeroSorted.length * 0.25)];
+          const q3 = nonZeroSorted[Math.floor(nonZeroSorted.length * 0.75)];
+          const iqr = q3 - q1;
+          const lower = q1 - 1.5 * iqr;
+          const upper = q3 + 1.5 * iqr;
+          amounts.forEach((v, idx) => {
+            if (v !== 0 && (v < lower || v > upper)) {
+              outlierCount++;
+              addFlagged(idx, "Outlier IQR");
+            }
+          });
+          if (outlierCount > 0) {
+            findings.push({ module: "Anomali Nominal (Outlier)", risk: "Tinggi", title: `${outlierCount} nilai ekstrem di luar batas IQR`, detail: `Batas wajar: ${formatRupiah(lower)} s.d ${formatRupiah(upper)}.`, rec: "Lakukan uji petik transaksi bernilai ekstrem." });
+          }
+        }
+      }
+
+      lastAuditFindings = findings;
+      lastFlaggedRows = Array.from(flaggedMap.values());
+
+      document.getElementById("auditMetricsGrid").innerHTML = `
+        <div class="metric-card"><p>Total Baris Diperiksa</p><h3>${currentRows.length.toLocaleString("id-ID")}</h3></div>
+        <div class="metric-card"><p>Modul Terpicu</p><h3>${findings.length} / 7</h3></div>
+        <div class="metric-card"><p>Baris Berisiko / Anomali</p><h3>${lastFlaggedRows.length.toLocaleString("id-ID")}</h3></div>
+        <div class="metric-card"><p>Total Nominal Kolom Utama</p><h3>${formatRupiah(amounts.reduce((a, b) => a + b, 0))}</h3></div>
+      `;
+
+      const listEl = document.getElementById("auditFindingsList");
+      if (!findings.length) {
+        listEl.innerHTML = `<p class="small-note">Tidak ditemukan anomali signifikan pada 7 modul audit.</p>`;
+      } else {
+        listEl.innerHTML = findings.map((f) => `
+          <div class="finding-item">
+            <strong>[${escapeHtml(f.module)}] ${escapeHtml(f.title)}</strong>
+            <span class="${f.risk === 'Tinggi' ? 'badge-high' : 'badge-warn'}">${escapeHtml(f.risk)}</span>
+            <p style="margin:6px 0 4px; font-size:13.5px;">${escapeHtml(f.detail)}</p>
+            <p class="small-note" style="margin:0;"><strong>Rekomendasi:</strong> ${escapeHtml(f.rec)}</p>
+          </div>
+        `).join("");
+      }
+
+      renderTable("auditFlaggedTable", lastFlaggedRows.length ? ["_Temuan", ...currentHeaders] : currentHeaders, lastFlaggedRows.slice(0, 100));
+    }
+
+    function parseFlexibleDate(val) {
+      if (!val) return null;
+      if (val instanceof Date && !Number.isNaN(val.getTime())) return val;
+      if (typeof val === "number" && val > 20000 && val < 80000) {
+        return new Date(Math.round((val - 25569) * 86400 * 1000));
+      }
+      const s = String(val).trim();
+      const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+      if (dmy) {
+        const y = dmy[3].length === 2 ? 2000 + parseInt(dmy[3], 10) : parseInt(dmy[3], 10);
+        const dt = new Date(y, parseInt(dmy[2], 10) - 1, parseInt(dmy[1], 10));
+        return Number.isNaN(dt.getTime()) ? null : dt;
+      }
+      const parsed = new Date(s);
+      return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+
+    function renderTable(containerId, headers, rows) {
+      const container = document.getElementById(containerId);
+      if (!rows || !rows.length) {
+        container.innerHTML = `<p style="padding:12px;" class="small-note">Tidak ada data untuk ditampilkan.</p>`;
         return;
       }
       let html = "<table><thead><tr>";
@@ -442,56 +932,61 @@
       html += "</tr></thead><tbody>";
       rows.forEach((r) => {
         html += "<tr>";
-        headers.forEach((h) => { html += `<td>${escapeHtml(String(r[h] ?? ""))}</td>`; });
+        headers.forEach((h) => { html += `<td>${escapeHtml(r[h] ?? "")}</td>`; });
         html += "</tr>";
       });
       html += "</tbody></table>";
-      document.getElementById("tableContainer").innerHTML = html;
+      container.innerHTML = html;
     }
 
-    function renderChart(labels, values, title) {
-      Plotly.newPlot("chartDiv", [{
-        x: labels,
-        y: values,
-        type: "bar",
-        marker: { color: "#FF5C8B" }
-      }], {
-        margin: { t: 24, r: 16, b: 80, l: 60 },
-        xaxis: { tickangle: -25 },
-        yaxis: { title: title }
-      }, { responsive: true });
+    // ============================================================
+    // GEMINI AI PANEL & PERTANYAAN TERARAH
+    // ============================================================
+    function renderPresetQuestions() {
+      const presets = [
+        "Ringkas kondisi kinerja keuangan utama berdasarkan rasio yang terhitung.",
+        "Jelaskan prioritas temuan audit berisiko tinggi dan langkah uji petik yang disarankan.",
+        "Identifikasi pos dengan selisih terbesar antara realisasi dan anggaran/pagu.",
+        "Susun draf simpulan eksekutif singkat untuk laporan audit & manajemen."
+      ];
+      const box = document.getElementById("presetQuestionsBox");
+      box.innerHTML = "";
+      presets.forEach((q) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "preset-btn";
+        btn.textContent = `💬 ${q}`;
+        btn.addEventListener("click", () => callGeminiAi(q));
+        box.appendChild(btn);
+      });
     }
 
-    function escapeHtml(str) {
-      return str
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    document.getElementById("btnProcess").addEventListener("click", runAuditAndExtract);
-
-    document.getElementById("btnAskAi").addEventListener("click", async () => {
+    async function callGeminiAi(promptText) {
       const apiKey = document.getElementById("geminiKeyInput").value.trim();
-      const promptText = document.getElementById("aiPromptInput").value.trim();
-      const outEl = document.getElementById("aiOutput");
-
+      const outEl = document.getElementById("aiResponseBox");
       if (!apiKey) {
-        outEl.textContent = "Masukkan Gemini API Key terlebih dahulu di panel kiri.";
+        outEl.textContent = "Masukkan Gemini API Key terlebih dahulu pada panel sebelah kiri.";
         return;
       }
-      if (!lastSummary.totalRows) {
-        outEl.textContent = "Proses data terlebih dahulu sebelum meminta analisis Gemini AI.";
+      if (!currentRows.length) {
+        outEl.textContent = "Unggah file dan klik 'Jalankan Analisis & Audit' terlebih dahulu.";
         return;
       }
 
-      outEl.textContent = "Menghubungi Gemini AI...";
+      outEl.textContent = "Menganalisis data dengan Gemini AI...";
+      const contextPayload = {
+        ringkasan_keuangan: lastFinResult,
+        temuan_audit_7_modul: lastAuditFindings,
+        total_baris: currentRows.length,
+        sampel_data: currentRows.slice(0, 15)
+      };
+
       const fullPrompt =
-        `Kamu adalah FINORA AI, asisten analisis keuangan & audit.\n` +
-        `Jawab dalam Bahasa Indonesia secara ringkas, jelas, dan berbasis fakta pada ringkasan data berikut.\n` +
-        `Ringkasan Data:\n${JSON.stringify(lastSummary, null, 2)}\n\n` +
-        `Instruksi: ${promptText}`;
+        `Kamu adalah FINORA AI, Asisten Auditor & Analis Keuangan Profesional.\n` +
+        `Jawab secara ringkas, padat, terstruktur, dan berbasis fakta dalam Bahasa Indonesia.\n` +
+        `Jangan mengarang angka di luar konteks data berikut.\n\n` +
+        `[KONTEKS DATA]\n${JSON.stringify(contextPayload, null, 2)}\n\n` +
+        `[PERTANYAAN]\n${promptText}`;
 
       try {
         const res = await fetch(
@@ -499,40 +994,141 @@
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: fullPrompt }] }]
-            })
+            body: JSON.stringify({ contents: [{ parts: [{ text: fullPrompt }] }] })
           }
         );
         const data = await res.json();
         if (!res.ok) {
-          outEl.textContent = `Error API Gemini: ${data.error?.message || res.statusText}`;
+          outEl.textContent = `Error Gemini API: ${data.error?.message || res.statusText}`;
           return;
         }
-        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Tidak ada teks balasan.";
-        outEl.textContent = reply;
+        outEl.textContent = data.candidates?.[0]?.content?.parts?.[0]?.text || "Tidak ada respons.";
       } catch (err) {
-        outEl.textContent = `Gagal menghubungi Gemini: ${err.message}`;
+        outEl.textContent = `Gagal terhubung ke Gemini API: ${err.message}`;
       }
+    }
+
+    document.getElementById("btnSendAi").addEventListener("click", () => {
+      const q = document.getElementById("customAiPrompt").value.trim();
+      if (q) callGeminiAi(q);
+    });
+
+    // ============================================================
+    // RIWAYAT LOKAL (PENGGANTI SQLITE SERVER) & EKSPOR PDF
+    // ============================================================
+    function saveLocalHistory() {
+      const sheetName = document.getElementById("sheetSelect").value || "Sheet1";
+      const fileObj = document.getElementById("fileInput").files[0];
+      const label = `${fileObj ? fileObj.name : "Data"} [${sheetName}] - ${new Date().toLocaleString("id-ID")}`;
+      const list = JSON.parse(localStorage.getItem("finora_history") || "[]");
+      list.unshift({ label, fin: lastFinResult, findings: lastAuditFindings });
+      localStorage.setItem("finora_history", JSON.stringify(list.slice(0, 15)));
+      refreshHistoryDropdown();
+    }
+
+    function refreshHistoryDropdown() {
+      const sel = document.getElementById("historySelect");
+      const list = JSON.parse(localStorage.getItem("finora_history") || "[]");
+      sel.innerHTML = `<option value="">-- Riwayat Analisis (${list.length}) --</option>`;
+      list.forEach((item, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = item.label;
+        sel.appendChild(opt);
+      });
+    }
+
+    document.getElementById("btnClearHistory").addEventListener("click", () => {
+      localStorage.removeItem("finora_history");
+      refreshHistoryDropdown();
     });
 
     document.getElementById("btnExportPdf").addEventListener("click", () => {
-      if (!lastSummary.totalRows) {
-        alert("Proses data terlebih dahulu sebelum mengunduh PDF.");
+      if (!currentRows.length) {
+        alert("Jalankan analisis terlebih dahulu sebelum mengunduh PDF.");
         return;
       }
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
       doc.setFontSize(16);
-      doc.text("FINORA - Ringkasan Analisis & Audit", 14, 20);
-      doc.setFontSize(11);
-      doc.text(`Entitas: ${lastSummary.entityType}`, 14, 32);
-      doc.text(`Sheet: ${lastSummary.sheetName}`, 14, 40);
-      doc.text(`Total Baris: ${lastSummary.totalRows}`, 14, 48);
-      doc.text(`Total Nominal/Realisasi: ${formatRupiah(lastSummary.totalAmount)}`, 14, 56);
-      doc.text(`Nilai Negatif: ${lastSummary.negCount} | Duplikat: ${lastSummary.dupCount}`, 14, 64);
-      doc.save("finora-ringkasan.pdf");
+      doc.setTextColor(122, 31, 61);
+      doc.text("FINORA — Laporan Analisis Keuangan & Audit", 14, 18);
+
+      doc.setFontSize(10);
+      doc.setTextColor(45, 27, 36);
+      doc.text(`Entitas: ${lastFinResult.entityType?.toUpperCase() || "-"} | Total Baris: ${currentRows.length}`, 14, 26);
+
+      const finRows = lastFinResult.entityType === "pemerintah"
+        ? [
+            ["Realisasi Pendapatan", formatRupiah(lastFinResult.realPendapatan)],
+            ["Realisasi Belanja", formatRupiah(lastFinResult.realBelanja)],
+            ["Surplus / (Defisit) LRA", formatRupiah(lastFinResult.realPendapatan - lastFinResult.realBelanja)],
+            ["Pendapatan Asli Daerah (PAD)", formatRupiah(lastFinResult.pad)]
+          ]
+        : [
+            ["Pendapatan / Penjualan", formatRupiah(lastFinResult.pendapatan)],
+            ["Laba Bersih", formatRupiah(lastFinResult.laba)],
+            ["Total Aset", formatRupiah(lastFinResult.totalAset)],
+            ["Total Ekuitas", formatRupiah(lastFinResult.ekuitas)]
+          ];
+
+      doc.autoTable({
+        startY: 32,
+        head: [["Pos Keuangan Utama", "Nilai"]],
+        body: finRows,
+        headStyles: { fillColor: [255, 92, 139] }
+      });
+
+      const auditBody = lastAuditFindings.length
+        ? lastAuditFindings.map((f) => [f.module, f.risk, f.title, f.rec])
+        : [["-", "Rendah", "Tidak ada temuan signifikan", "-"]];
+
+      doc.autoTable({
+        startY: doc.lastAutoTable.finalY + 10,
+        head: [["Modul Audit", "Risiko", "Temuan", "Rekomendasi"]],
+        body: auditBody,
+        headStyles: { fillColor: [122, 31, 61] }
+      });
+
+      doc.save("Laporan_FINORA.pdf");
     });
+
+    // ============================================================
+    // KONTROL UTAMA & NAVIGASI TAB
+    // ============================================================
+    document.getElementById("btnRunAll").addEventListener("click", () => {
+      if (!buildDataFrameFromMatrix()) {
+        alert("Silakan unggah file Excel/CSV yang valid terlebih dahulu.");
+        return;
+      }
+      populateColumnSelectors();
+      runFinancialAnalysis();
+      runAudit7Modules();
+      renderTable("rawTableWrap", currentHeaders, currentRows.slice(0, 100));
+      renderPresetQuestions();
+      saveLocalHistory();
+    });
+
+    document.getElementById("btnRecalcFinance").addEventListener("click", () => {
+      if (currentRows.length) runFinancialAnalysis();
+    });
+
+    document.getElementById("btnRecalcAudit").addEventListener("click", () => {
+      if (currentRows.length) runAudit7Modules();
+    });
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const target = btn.getAttribute("data-tab");
+        ["tab-finance", "tab-audit", "tab-ai", "tab-data"].forEach((id) => {
+          document.getElementById(id).classList.toggle("hidden", id !== target);
+        });
+      });
+    });
+
+    refreshHistoryDropdown();
   </script>
 </body>
 </html>
