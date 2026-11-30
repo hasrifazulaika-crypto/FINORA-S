@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FINORA - Financial & Audit APP</title>
+  <title>FINORA - Financial APP</title>
 
   <!-- Pustaka Browser Pengganti openpyxl, plotly, dan reportlab -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -60,7 +60,7 @@
       margin-bottom: 20px;
     }
 
-    .finora-header h1 { color: white; margin: 0; font-size: 28px; }
+    .finora-header h1 { color: white; margin: 0; font-size: 28px; display: flex; align-items: center; }
     .finora-header p  { color: #FFF0F4; margin: 6px 0 0 0; }
 
     .tabs {
@@ -113,10 +113,11 @@
       border-radius: 12px;
       border-left: 4px solid #FF5C8B;
       box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      margin-bottom: 15px;
     }
 
-    .metric-card p { color: #555; font-size: 13px; margin: 0; font-weight: 600; }
-    .metric-card h3 { color: #7A1F3D; margin: 6px 0 0 0; font-size: 22px; font-weight: 700; }
+    .metric-card p { color: #555; font-size: 14px; margin: 0; font-weight: 600; }
+    .metric-card h3 { color: #7A1F3D; margin: 5px 0 0 0; font-size: 24px; font-weight: 700; }
 
     .ratio-card {
       background: linear-gradient(135deg, #FFFFFF 0%, #FFF8FA 100%);
@@ -125,15 +126,38 @@
       border: 1px solid #F8C8D4;
       border-left: 5px solid #FF5C8B;
       box-shadow: 0 4px 12px rgba(122, 31, 61, 0.06);
+      margin-bottom: 14px;
+    }
+
+    .ratio-card-muted {
+      background: #FAFAFA;
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 1px dashed #D8B4C0;
+      margin-bottom: 14px;
+      opacity: 0.9;
     }
 
     .ratio-title { font-size: 13px; font-weight: 700; color: #7A1F3D; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
-    .ratio-val { font-size: 24px; font-weight: 800; color: #2D1B24; margin: 2px 0 6px 0; }
+    .ratio-val { font-size: 26px; font-weight: 800; color: #2D1B24; margin: 2px 0 6px 0; }
     .ratio-sub { font-size: 12.5px; color: #665058; margin: 0; }
 
     .badge-ok { display: inline-block; background: #E8F5E9; color: #2E7D32; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-left: 8px; }
     .badge-warn { display: inline-block; background: #FFF3E0; color: #EF6C00; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-left: 8px; }
+    .badge-na { display: inline-block; background: #FCE4EC; color: #AD1457; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-left: 8px; }
     .badge-high { display: inline-block; background: #FFEBEE; color: #C62828; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-left: 8px; }
+
+    .insight-box {
+      background-color: white;
+      padding: 20px;
+      border-radius: 10px;
+      border-left: 5px solid #FF5C8B;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .insight-box h4 { margin-top: 0; color: #7A1F3D; font-size: 18px; margin-bottom: 10px; }
+    .insight-box p { margin-bottom: 8px; font-size: 14px; line-height: 1.6; color: #333; }
 
     .panel {
       background: white;
@@ -168,17 +192,17 @@
 
     .action-btn {
       background-color: var(--finora-pink);
-      color: white;
+      color: white !important;
       border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
+      border-radius: 12px;
+      padding: 10px 18px;
       font-weight: 600;
       cursor: pointer;
       margin-top: 10px;
       width: 100%;
     }
 
-    .action-btn:hover { background-color: var(--finora-burgundy); }
+    .action-btn:hover { background-color: var(--finora-burgundy); color: white !important; }
     .action-btn.secondary { background-color: #7A1F3D; }
 
     .table-wrap {
@@ -282,7 +306,7 @@
 
   <main class="main">
     <div class="finora-header">
-      <h1>FINORA — Financial & Audit APP</h1>
+      <h1>FINORA — Financial APP</h1>
       <p>Platform Audit Substantif & Analisis Laporan Keuangan Perusahaan dan Pemerintah</p>
     </div>
 
@@ -390,9 +414,16 @@
   </main>
 
   <script>
-    // ============================================================
-    // STATE GLOBAL
-    // ============================================================
+    const MODULE_TO_KEY = {
+      "Kelengkapan Data": "Kelengkapan Kosong",
+      "Data Duplikat": "Duplikasi Ekstrem",
+      "Observasi Nilai Negatif": "Nilai Negatif",
+      "Overbudget (Melebihi Pagu)": "Overbudget",
+      "Transaksi Weekend": "Transaksi Weekend",
+      "Kata Kunci Mencurigakan": "Kata Kunci",
+      "Anomali Nominal (Outlier)": "Outlier IQR",
+    };
+
     let workbookCache = null;
     let rawMatrixCache = [];
     let currentHeaders = [];
@@ -401,9 +432,6 @@
     let lastAuditFindings = [];
     let lastFlaggedRows = [];
 
-    // ============================================================
-    // UTILITAS FORMAT & PARSING RUPIAH
-    // ============================================================
     function formatRupiah(val) {
       if (val === null || val === undefined || Number.isNaN(Number(val))) return "-";
       const num = Number(val);
@@ -422,9 +450,9 @@
       if (typeof x === "number") return Number.isFinite(x) ? x : 0.0;
       let s = String(x).trim();
       if (!s || ["nan", "none", "-", "–", "—"].includes(s.toLowerCase())) return 0.0;
-      let isNeg = false;
+      let isNegative = false;
       if (s.startsWith("(") && s.endsWith(")")) {
-        isNeg = true;
+        isNegative = true;
         s = s.slice(1, -1).trim();
       }
       s = s.replace(/[^\d,.-]/g, "");
@@ -442,7 +470,7 @@
       }
       const val = parseFloat(s);
       if (Number.isNaN(val)) return 0.0;
-      return isNeg ? -val : val;
+      return isNegative ? -val : val;
     }
 
     function escapeHtml(str) {
@@ -453,9 +481,6 @@
         .replace(/"/g, "&quot;");
     }
 
-    // ============================================================
-    // PEMBACA EXCEL / CSV (SETARA read_excel_sheets & _clean_headers)
-    // ============================================================
     document.getElementById("fileInput").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -561,7 +586,6 @@
         });
       });
 
-      // Deteksi otomatis kolom keuangan
       let nameCol = currentHeaders.find((c) => /uraian|akun|keterangan|pos|komponen|deskripsi|nama/i.test(c)) || currentHeaders[0] || "";
       const numericCols = currentHeaders.filter((c) => {
         if (c === nameCol) return false;
@@ -578,16 +602,12 @@
       document.getElementById("finAngCol").value = angCol;
       document.getElementById("finPrevCol").value = prevCol;
 
-      // Deteksi otomatis kolom audit
       document.getElementById("audDateCol").value = currentHeaders.find((c) => /tanggal|tgl|date|waktu|periode/i.test(c)) || currentHeaders[0] || "";
       document.getElementById("audAmountCol").value = currentHeaders.find((c) => /actual|realisasi|nominal|jumlah|total|nilai|amount|harga|debit|kredit/i.test(c)) || realCol || "";
       document.getElementById("audBudgetCol").value = currentHeaders.find((c) => /anggaran|budget|pagu/i.test(c)) || "";
       document.getElementById("audDescCol").value = currentHeaders.find((c) => /deskripsi|keterangan|uraian|category|kategori|nama|item|barang/i.test(c)) || nameCol || "";
     }
 
-    // ============================================================
-    // SMART FINANCIAL ENGINE (PERUSAHAAN & PEMERINTAH)
-    // ============================================================
     function normalizeAccountName(val) {
       return String(val ?? "")
         .toLowerCase()
@@ -712,7 +732,6 @@
         `;
       }
 
-      // Grafik top 12 baris bernilai non-nol
       const items = currentRows
         .map((r) => ({
           label: String(r[nameCol] ?? "").trim(),
@@ -745,9 +764,6 @@
       }, { responsive: true });
     }
 
-    // ============================================================
-    // AUDIT ENGINE (7 MODUL LENGKAP)
-    // ============================================================
     function runAudit7Modules() {
       const dateCol = document.getElementById("audDateCol").value;
       const amountCol = document.getElementById("audAmountCol").value;
@@ -761,7 +777,6 @@
         else flaggedMap.get(idx)._Temuan += `, ${moduleName}`;
       };
 
-      // 1. Kelengkapan Data
       const vitalCols = [dateCol, amountCol, descCol].filter(Boolean);
       let emptyCount = 0;
       if (vitalCols.length) {
@@ -772,11 +787,10 @@
           }
         });
         if (emptyCount > 0) {
-          findings.push({ module: "Kelengkapan Data", risk: "Tinggi", title: `${emptyCount} baris memiliki data vital kosong`, detail: "Terdapat kolom kosong pada Tanggal/Nominal/Deskripsi.", rec: "Lengkapi data sebelum diproses." });
+          findings.push({ module: "Kelengkapan Data", risk: "Tinggi", title: `${emptyCount} baris memiliki data vital kosong`, detail: "Ada data kosong pada kolom Tanggal/Nominal/Deskripsi.", rec: "Lengkapi data sebelum diproses." });
         }
       }
 
-      // 2. Data Duplikat
       const dupCols = [dateCol, amountCol, descCol].filter(Boolean);
       let dupCount = 0;
       if (dupCols.length) {
@@ -790,11 +804,10 @@
           }
         });
         if (dupCount > 0) {
-          findings.push({ module: "Data Duplikat", risk: "Tinggi", title: `${dupCount} baris transaksi ganda (100% sama)`, detail: "Terdapat transaksi dengan nilai dan deskripsi identik.", rec: "Verifikasi agar tidak terjadi double-entry." });
+          findings.push({ module: "Data Duplikat", risk: "Tinggi", title: `${dupCount} baris transaksi ganda (100% sama)`, detail: "Terdapat transaksi dengan nilai/deskripsi yang sama persis.", rec: "Pastikan bukan input dua kali (double-entry)." });
         }
       }
 
-      // 3. Nilai Negatif
       let negCount = 0;
       const amounts = currentRows.map((r) => (amountCol ? cleanCurrency(r[amountCol]) : 0));
       if (amountCol) {
@@ -805,11 +818,10 @@
           }
         });
         if (negCount > 0) {
-          findings.push({ module: "Observasi Nilai Negatif", risk: "Rendah", title: `${negCount} transaksi bernilai negatif`, detail: "Ditemukan angka minus pada kolom nominal.", rec: "Uji petik memo retur atau jurnal koreksi." });
+          findings.push({ module: "Observasi Nilai Negatif", risk: "Rendah", title: `${negCount} transaksi bernilai negatif`, detail: "Ditemukan nilai minus pada kolom nominal.", rec: "Lakukan uji petik untuk memastikan transaksi negatif memiliki memo retur/koreksi." });
         }
       }
 
-      // 4. Overbudget
       let overCount = 0;
       if (budgetCol && amountCol) {
         currentRows.forEach((r, idx) => {
@@ -821,11 +833,10 @@
           }
         });
         if (overCount > 0) {
-          findings.push({ module: "Overbudget (Melebihi Pagu)", risk: "Tinggi", title: `${overCount} akun melebihi pagu anggaran`, detail: "Nilai realisasi lebih besar daripada pagu anggaran.", rec: "Minta dokumen revisi anggaran / penjelasan." });
+          findings.push({ module: "Overbudget (Melebihi Pagu)", risk: "Tinggi", title: `${overCount} akun melebihi pagu anggaran`, detail: "Nilai realisasi lebih besar daripada anggaran.", rec: "Minta penjelasan terkait kelebihan anggaran." });
         }
       }
 
-      // 5. Transaksi Weekend
       let weekendCount = 0;
       if (dateCol) {
         currentRows.forEach((r, idx) => {
@@ -836,11 +847,10 @@
           }
         });
         if (weekendCount > 0) {
-          findings.push({ module: "Transaksi Weekend", risk: "Tinggi", title: `${weekendCount} transaksi di hari Sabtu/Minggu`, detail: "Transaksi dicatat di luar hari kerja operasional.", rec: "Periksa otorisasi transaksi akhir pekan." });
+          findings.push({ module: "Transaksi Weekend", risk: "Tinggi", title: `${weekendCount} transaksi di hari Sabtu/Minggu`, detail: "Transaksi di luar hari kerja.", rec: "Periksa otorisasi transaksi akhir pekan." });
         }
       }
 
-      // 6. Kata Kunci Mencurigakan
       let kwCount = 0;
       const kwRegex = /(adjustment|adj|void|koreksi|manual|write-off|hapus)/i;
       if (descCol) {
@@ -851,11 +861,10 @@
           }
         });
         if (kwCount > 0) {
-          findings.push({ module: "Kata Kunci Mencurigakan", risk: "Sedang", title: `${kwCount} transaksi mengandung kata kunci adjustment/void`, detail: "Jurnal manual atau koreksi perlu verifikasi.", rec: "Minta penjelasan tertulis dari pembuat jurnal." });
+          findings.push({ module: "Kata Kunci Mencurigakan", risk: "Sedang", title: `${kwCount} transaksi mengandung kata kunci adjustment/void`, detail: "Transaksi manual sering menjadi celah manipulasi.", rec: "Minta penjelasan tertulis dari pembuat jurnal." });
         }
       }
 
-      // 7. Outlier IQR
       let outlierCount = 0;
       if (amountCol) {
         const nonZeroSorted = amounts.filter((v) => v !== 0).sort((a, b) => a - b);
@@ -872,7 +881,7 @@
             }
           });
           if (outlierCount > 0) {
-            findings.push({ module: "Anomali Nominal (Outlier)", risk: "Tinggi", title: `${outlierCount} nilai ekstrem di luar batas IQR`, detail: `Batas wajar: ${formatRupiah(lower)} s.d ${formatRupiah(upper)}.`, rec: "Lakukan uji petik transaksi bernilai ekstrem." });
+            findings.push({ module: "Anomali Nominal (Outlier)", risk: "Tinggi", title: `${outlierCount} nilai ekstrem (di luar batas IQR)`, detail: `Batas wajar: ${formatRupiah(lower)} s.d ${formatRupiah(upper)}`, rec: "Uji petik transaksi terbesar/terkecil." });
           }
         }
       }
@@ -939,9 +948,6 @@
       container.innerHTML = html;
     }
 
-    // ============================================================
-    // GEMINI AI PANEL & PERTANYAAN TERARAH
-    // ============================================================
     function renderPresetQuestions() {
       const presets = [
         "Ringkas kondisi kinerja keuangan utama berdasarkan rasio yang terhitung.",
@@ -1013,9 +1019,6 @@
       if (q) callGeminiAi(q);
     });
 
-    // ============================================================
-    // RIWAYAT LOKAL (PENGGANTI SQLITE SERVER) & EKSPOR PDF
-    // ============================================================
     function saveLocalHistory() {
       const sheetName = document.getElementById("sheetSelect").value || "Sheet1";
       const fileObj = document.getElementById("fileInput").files[0];
@@ -1093,9 +1096,6 @@
       doc.save("Laporan_FINORA.pdf");
     });
 
-    // ============================================================
-    // KONTROL UTAMA & NAVIGASI TAB
-    // ============================================================
     document.getElementById("btnRunAll").addEventListener("click", () => {
       if (!buildDataFrameFromMatrix()) {
         alert("Silakan unggah file Excel/CSV yang valid terlebih dahulu.");
